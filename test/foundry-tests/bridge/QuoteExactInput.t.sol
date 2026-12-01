@@ -5,6 +5,7 @@ import {Test} from 'forge-std/Test.sol';
 import {Quote, ITokenFee} from '@hyperlane/core/contracts/interfaces/ITokenBridge.sol';
 import {TypeCasts} from '@hyperlane/core/contracts/libs/TypeCasts.sol';
 import {BridgeRouter} from '../../../contracts/modules/bridge/BridgeRouter.sol';
+import {ICrossCollateralRouter} from '../../../contracts/interfaces/external/ICrossCollateralRouter.sol';
 import {PaymentsParameters, PaymentsImmutables} from '../../../contracts/modules/PaymentsImmutables.sol';
 
 /// @dev Minimal harness that exposes BridgeRouter.quoteExactInputBridgeAmount for testing
@@ -16,9 +17,10 @@ contract BridgeRouterHarness is BridgeRouter {
         address token,
         bytes32 recipient,
         uint256 amount,
-        uint32 domain
+        uint32 domain,
+        bytes32 targetRouter
     ) external view returns (uint256) {
-        return quoteExactInputBridgeAmount(bridge, token, recipient, amount, domain);
+        return quoteExactInputBridgeAmount(bridge, token, recipient, amount, domain, targetRouter);
     }
 }
 
@@ -34,6 +36,21 @@ contract QuoteExactInputTest is Test {
 
     function setUp() public {
         harness = new BridgeRouterHarness();
+    }
+
+    function test_explicitTargetWithTokenDenominatedIgp() public {
+        bytes32 targetRouter = bytes32(uint256(0xD1));
+        Quote[] memory quotes = new Quote[](3);
+        quotes[0] = Quote(TOKEN, 100);
+        quotes[1] = Quote(TOKEN, 1210); // 1100 principal + 10% fee
+        quotes[2] = Quote(TOKEN, 0);
+        vm.mockCall(
+            BRIDGE,
+            abi.encodeCall(ICrossCollateralRouter.quoteTransferRemoteTo, (DOMAIN, RECIPIENT, 1100, targetRouter)),
+            abi.encode(quotes)
+        );
+
+        assertEq(harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, 1100, DOMAIN, targetRouter), 909);
     }
 
     /// @dev Helper to mock quoteTransferRemote with the given quotes
@@ -59,7 +76,8 @@ contract QuoteExactInputTest is Test {
             Quote({token: TOKEN, amount: 0})              // no external fee
         ]);
 
-        uint256 bridgeAmount = harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN);
+        uint256 bridgeAmount =
+            harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN, bytes32(0));
         assertEq(bridgeAmount, amount);
     }
 
@@ -72,7 +90,8 @@ contract QuoteExactInputTest is Test {
             Quote({token: TOKEN, amount: 0})               // no external fee
         ]);
 
-        uint256 bridgeAmount = harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN);
+        uint256 bridgeAmount =
+            harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN, bytes32(0));
         assertEq(bridgeAmount, amount);
     }
 
@@ -87,7 +106,8 @@ contract QuoteExactInputTest is Test {
             Quote({token: TOKEN, amount: 0})                        // no external fee
         ]);
 
-        uint256 bridgeAmount = harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN);
+        uint256 bridgeAmount =
+            harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN, bytes32(0));
 
         // bridgeAmount + fee(bridgeAmount) should approximate amount
         // fee(bridgeAmount) = internalFee * bridgeAmount / amount
@@ -106,7 +126,8 @@ contract QuoteExactInputTest is Test {
             Quote({token: TOKEN, amount: externalFee})     // 0.13 USDC external
         ]);
 
-        uint256 bridgeAmount = harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN);
+        uint256 bridgeAmount =
+            harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN, bytes32(0));
 
         uint256 feeOnBridgeAmount = (externalFee * bridgeAmount) / amount;
         assertApproxEqAbs(bridgeAmount + feeOnBridgeAmount, amount, 1, 'bridgeAmount + fee should equal amount');
@@ -124,7 +145,8 @@ contract QuoteExactInputTest is Test {
             Quote({token: TOKEN, amount: externalFee})
         ]);
 
-        uint256 bridgeAmount = harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN);
+        uint256 bridgeAmount =
+            harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN, bytes32(0));
 
         uint256 totalFee = internalFee + externalFee;
         uint256 feeOnBridgeAmount = (totalFee * bridgeAmount) / amount;
@@ -143,7 +165,8 @@ contract QuoteExactInputTest is Test {
             Quote({token: TOKEN, amount: 0})                        // no external fee
         ]);
 
-        uint256 bridgeAmount = harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN);
+        uint256 bridgeAmount =
+            harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN, bytes32(0));
 
         // bridgeAmount should be less than the no-IGP case
         uint256 availableForBridge = amount - igpFee;
@@ -162,7 +185,8 @@ contract QuoteExactInputTest is Test {
             Quote({token: TOKEN, amount: 0})
         ]);
 
-        uint256 bridgeAmount = harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN);
+        uint256 bridgeAmount =
+            harness.exposed_quoteExactInputBridgeAmount(BRIDGE, TOKEN, RECIPIENT, amount, DOMAIN, bytes32(0));
 
         uint256 feeOnBridgeAmount = (internalFee * bridgeAmount) / amount;
         assertApproxEqAbs(bridgeAmount + feeOnBridgeAmount, amount, 1e6, 'bridgeAmount + fee should equal amount');
