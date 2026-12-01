@@ -52,7 +52,7 @@ abstract contract DeployUniversalRouter is Script, Constants {
 
     bool public isTest = false;
     string public outputFilename = '';
-    bytes11 public routerEntropy = UNIVERSAL_ROUTER_ENTROPY_TEST_V1;
+    bytes11 public routerEntropy = UNIVERSAL_ROUTER_ENTROPY_V8;
 
     // set values for params and unsupported
     function setUp() public virtual;

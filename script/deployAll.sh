@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Simulate or broadcast UniversalRouter deployment for every configured chain.
+# Simulate or broadcast UniversalRouter deployment for all EVM metaswap chains.
 #
 # Usage:
 #   ./script/deployAll.sh
@@ -10,17 +10,12 @@
 set -e
 
 CHAINS=(
+    arbitrum
     base
-    celo
-    fraxtal
-    ink
-    lisk
-    metal
-    mode
+    bsc
+    ethereum
     optimism
-    soneium
-    superseed
-    swell
+    polygon
     unichain
 )
 

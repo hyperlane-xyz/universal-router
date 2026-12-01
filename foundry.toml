@@ -119,19 +119,19 @@ swell = "${SWELL_RPC_URL}"
 unichain = "${UNICHAIN_RPC_URL}"
 
 [etherscan]
-arbitrum = { key = "${ARBITRUM_ETHERSCAN_API_KEY}"}
-base = { key = "${BASE_ETHERSCAN_API_KEY}"}
-bsc = { key = "${BSC_ETHERSCAN_API_KEY}"}
-celo = { key = "${CELO_ETHERSCAN_API_KEY}"}
-ethereum = { key = "${ETHEREUM_ETHERSCAN_API_KEY}"}
-fraxtal = { key = "${FRAXTAL_ETHERSCAN_API_KEY}"}
-optimism = { key = "${OPTIMISM_ETHERSCAN_API_KEY}"}
-polygon = { key = "${POLYGON_ETHERSCAN_API_KEY}"}
-unichain = { key = "${UNICHAIN_ETHERSCAN_API_KEY}"}
+arbitrum = { key = "${ARBITRUM_ETHERSCAN_API_KEY}", chain = 42161 }
+base = { key = "${BASE_ETHERSCAN_API_KEY}", chain = 8453 }
+bsc = { key = "${BSC_ETHERSCAN_API_KEY}", chain = 56 }
+celo = { key = "${CELO_ETHERSCAN_API_KEY}", chain = 42220 }
+ethereum = { key = "${ETHEREUM_ETHERSCAN_API_KEY}", chain = 1 }
+fraxtal = { key = "${FRAXTAL_ETHERSCAN_API_KEY}", chain = 252 }
+optimism = { key = "${OPTIMISM_ETHERSCAN_API_KEY}", chain = 10 }
+polygon = { key = "${POLYGON_ETHERSCAN_API_KEY}", chain = 137 }
+unichain = { key = "${UNICHAIN_ETHERSCAN_API_KEY}", chain = 130, url = "https://api.etherscan.io/v2/api?chainid=130" }
 
 [profile.hardhat] # we have to use 4.9.6 here because of hyperlane
 remappings = [
-  "@openzeppelin/contracts/=node_modules/@hyperlane-xyz/core/node_modules/@openzeppelin/contracts/",
+  "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts-v4/",
 ]
 
 # See more config options https://github.com/foundry-rs/foundry/tree/master/config
