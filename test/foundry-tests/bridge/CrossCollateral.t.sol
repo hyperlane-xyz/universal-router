@@ -112,4 +112,25 @@ contract CrossCollateralTest is Test, ICrossCollateralFee {
         vm.expectRevert(BridgeRouter.InvalidTokenAddress.selector);
         executeBridge(BridgeTypes.HYP_CROSS_COLLATERAL, address(0), 100, abi.encode(target));
     }
+
+    function test_otherBridgeTypesRejectExplicitTarget() public {
+        for (uint8 bridgeType = BridgeTypes.HYP_XERC20; bridgeType <= BridgeTypes.HYP_ERC20_COLLATERAL; bridgeType++) {
+            vm.expectRevert(BridgeRouter.InvalidTargetRouter.selector);
+            executeBridge(bridgeType, address(collateral), 100, abi.encode(target));
+        }
+    }
+
+    function test_partialTargetReverts() public {
+        for (uint256 length = 1; length < 32; length++) {
+            bytes memory partialTarget = new bytes(length);
+            partialTarget[0] = 0x01;
+            vm.expectRevert(BridgeRouter.InvalidTargetRouter.selector);
+            executeBridge(BridgeTypes.HYP_CROSS_COLLATERAL, address(collateral), 100, partialTarget);
+        }
+    }
+
+    function test_unenrolledTargetReverts() public {
+        vm.expectRevert(bytes('CCR: unauthorized router'));
+        executeBridge(BridgeTypes.HYP_CROSS_COLLATERAL, address(collateral), 100, abi.encode(bytes32(uint256(1))));
+    }
 }

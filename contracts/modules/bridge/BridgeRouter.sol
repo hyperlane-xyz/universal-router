@@ -5,8 +5,8 @@ import {ERC20} from 'solmate/src/tokens/ERC20.sol';
 import {SafeTransferLib} from 'solmate/src/utils/SafeTransferLib.sol';
 import {TypeCasts} from '@hyperlane/core/contracts/libs/TypeCasts.sol';
 import {ITokenBridge, Quote, ITokenFee} from '@hyperlane/core/contracts/interfaces/ITokenBridge.sol';
-import {ICrossCollateralRouter} from '@hyperlane/core/contracts/token/QuotedCalls.sol';
 
+import {ICrossCollateralRouter} from '../../interfaces/external/ICrossCollateralRouter.sol';
 import {IXVeloTokenBridge} from '../../interfaces/external/IXVeloTokenBridge.sol';
 import {BridgeTypes} from '../../libraries/BridgeTypes.sol';
 import {Constants} from '../../libraries/Constants.sol';
@@ -51,6 +51,7 @@ abstract contract BridgeRouter is Permit2Payments {
         bytes32 targetRouter
     ) internal {
         if (recipient == bytes32(0)) revert InvalidRecipient();
+        if (bridgeType != BridgeTypes.HYP_CROSS_COLLATERAL && targetRouter != bytes32(0)) revert InvalidTargetRouter();
 
         if (bridgeType == BridgeTypes.HYP_XERC20) {
             prepareTokensForBridge({_token: token, _bridge: bridge, _payer: payer, _amount: amount});
@@ -142,8 +143,9 @@ abstract contract BridgeRouter is Permit2Payments {
         });
     }
 
-    /// @dev Computes the amount to pass to transferRemote such that bridgeAmount + fee(bridgeAmount) = amount
-    /// Assumes internal (quotes[1]) and external (quotes[2]) fees scale linearly with amount.
+    /// @dev Estimates the principal from the total input; integer rounding can leave token dust.
+    /// Requires internal (quotes[1]) and external (quotes[2]) fees to scale linearly over the input range.
+    /// Reachable fee caps and nonlinear fees are unsupported and can cause the transfer to revert.
     /// The IGP fee (quotes[0]) is fixed and deducted from available amount if token-denominated.
     /// @param bridge The HypERC20Collateral bridge address
     /// @param token The collateral token address

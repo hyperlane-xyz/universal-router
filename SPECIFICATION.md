@@ -57,7 +57,6 @@ bytes memory commands = abi.encodePacked(
 bytes[] memory inputs = new bytes[](2);
 
 // BRIDGE_TOKEN input parameters
-// For HYP_CROSS_COLLATERAL, append the enrolled destination router as a nonzero bytes32 targetRouter after payerIsUser.
 inputs[0] = abi.encode(
     uint8(BridgeTypes.HYP_ERC20_COLLATERAL), // Use the default router for the destination domain
     recipientOnDestination,         // Recipient on destination chain
@@ -81,6 +80,26 @@ inputs[1] = abi.encode(
     hookMetadata                    // Hook metadata (if any)
 );
 ```
+
+For an explicit cross-collateral destination, use `HYP_CROSS_COLLATERAL` (`0x04`):
+
+```solidity
+inputs[0] = abi.encode(
+    uint8(BridgeTypes.HYP_CROSS_COLLATERAL),
+    recipientOnDestination, sourceTokenAddress, tokenBridgeAddress,
+    amountToBridge, msgFee, maxTokenFee, destinationDomain, payerIsUser,
+    targetRouter // bytes32, nonzero and enrolled on the source bridge
+);
+```
+
+This type supports ERC20 input only; `sourceTokenAddress == address(0)` reverts with
+`InvalidTokenAddress`. Same-domain transfers require `msgFee == 0` and deliver in the
+same transaction. Other bridge types require an omitted or zero `targetRouter`.
+
+Both collateral types estimate the principal assuming fees scale linearly over the
+input range. Do not configure reachable fee caps or nonlinear fees on these routes.
+Integer rounding can leave token dust and make `maxTokenFee` conservative; include
+a `SWEEP` command for residual tokens.
 
 #### Destination Chain Commands
 On the destination chain, it's recommended to include both a swap attempt and a fallback transfer to
