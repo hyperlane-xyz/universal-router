@@ -18,6 +18,7 @@ abstract contract Constants {
     bytes11 public constant UNIVERSAL_ROUTER_ENTROPY_V5 = 0x0002000000000000000060;
     bytes11 public constant UNIVERSAL_ROUTER_ENTROPY_V6 = 0x0002000000000000000061;
     bytes11 public constant UNIVERSAL_ROUTER_ENTROPY_V7 = 0x0003000000000000000060;
+    bytes11 public constant UNIVERSAL_ROUTER_ENTROPY_V8 = 0x0003000000000000000061;
     // 0xff version byte keeps test deployments out of the production sequence
     bytes11 public constant UNIVERSAL_ROUTER_ENTROPY_TEST_V1 = 0x00ff000000000000000060;
 

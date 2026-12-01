@@ -84,9 +84,8 @@ if forge script ${SCRIPT_PATH} --slow --rpc-url ${CHAIN_NAME} -vvvv; then
     case "$CHAIN_NAME" in
         "arbitrum"|"base"|"bsc"|"celo"|"ethereum"|"fraxtal"|"optimism"|"polygon"|"unichain")
             echo "Using etherscan verifier for ${CHAIN_NAME}"
-            ETHERSCAN_KEY_VAR=$(echo "${CHAIN_NAME}_ETHERSCAN_API_KEY" | tr '[:lower:]' '[:upper:]')
-            ETHERSCAN_KEY=$(eval echo \$${ETHERSCAN_KEY_VAR})
-            VERIFIER_ARGS="--verify --verifier etherscan --etherscan-api-key $ETHERSCAN_KEY"
+            # Select the foundry.toml alias directly, avoiding unrelated chains' missing keys.
+            VERIFIER_ARGS="--verify --verifier etherscan --etherscan-api-key $CHAIN_NAME"
             ;;
         *)
             echo "Using blockscout verifier for ${CHAIN_NAME}"
