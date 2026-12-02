@@ -89,10 +89,17 @@ abstract contract BridgeRouter is Permit2Payments {
             if (token == Constants.ETH) revert InvalidTokenAddress();
 
             uint256 bridgeAmount = quoteExactInputBridgeAmount(bridge, token, recipient, amount, domain, targetRouter);
-            uint256 tokenFee = amount - bridgeAmount;
-            if (tokenFee > maxTokenFee) revert TokenFeeExceedsMax(tokenFee, maxTokenFee);
+            Quote[] memory quotes =
+                ICrossCollateralRouter(bridge).quoteTransferRemoteTo(domain, recipient, bridgeAmount, targetRouter);
+            uint256 quotedSpend = quotes[1].amount + quotes[2].amount;
+            if (quotes[0].token == token) quotedSpend += quotes[0].amount;
 
-            prepareTokensForBridge({_token: token, _bridge: bridge, _payer: payer, _amount: amount});
+            uint256 tokenFee = quotedSpend - bridgeAmount;
+            uint256 feeBudget = amount - bridgeAmount;
+            uint256 feeLimit = maxTokenFee < feeBudget ? maxTokenFee : feeBudget;
+            if (tokenFee > feeLimit) revert TokenFeeExceedsMax(tokenFee, feeLimit);
+
+            prepareTokensForBridge({_token: token, _bridge: bridge, _payer: payer, _amount: quotedSpend});
             executeHypBridge(bridge, recipient, bridgeAmount, msgFee, domain, targetRouter);
             ERC20(token).safeApprove({to: bridge, amount: 0});
         } else {
