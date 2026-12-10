@@ -45,6 +45,11 @@ abstract contract V3SwapRouter is RouterImmutables, Permit2Payments, IUniswapV3S
         _v3SwapCallback(amount0Delta, amount1Delta, data);
     }
 
+    /// @dev Algebra Integral pools use the same swap deltas and payment flow as UniV3.
+    function algebraSwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata data) external {
+        _v3SwapCallback(amount0Delta, amount1Delta, data);
+    }
+
     function _v3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata data) private {
         if (amount0Delta <= 0 && amount1Delta <= 0) revert V3InvalidSwap(); // swaps entirely within 0-liquidity regions are not supported
         (, address payer, bool isUni) = abi.decode(data, (bytes, address, bool));
@@ -196,6 +201,7 @@ abstract contract V3SwapRouter is RouterImmutables, Permit2Payments, IUniswapV3S
             ? (UNISWAP_V3_FACTORY, UNISWAP_V3_POOL_INIT_CODE_HASH)
             : (VELODROME_CL_FACTORY, VELODROME_CL_POOL_INIT_CODE_HASH);
 
+        bool isAlgebra = isUni && poolParam == Constants.ALGEBRA_POOL;
         uint24 factorySelector = poolParam & Constants.CL_FACTORY_SELECTOR_MASK;
         if (factorySelector != 0) {
             if (factorySelector == Constants.CL_FACTORY_2_FLAG) {
@@ -211,7 +217,7 @@ abstract contract V3SwapRouter is RouterImmutables, Permit2Payments, IUniswapV3S
         // Uses OZ Create2 so a Tron build profile can swap in a 0x41-prefix
         // variant via remapping. EVM builds use the standard 0xff prefix.
         pool = Create2.computeAddress({
-            salt: keccak256(abi.encode(tokenA, tokenB, poolParam)),
+            salt: isAlgebra ? keccak256(abi.encode(tokenA, tokenB)) : keccak256(abi.encode(tokenA, tokenB, poolParam)),
             bytecodeHash: initCodeHash,
             deployer: factory
         });

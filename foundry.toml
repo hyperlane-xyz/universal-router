@@ -47,7 +47,7 @@ libs = ['lib']
 via_ir = true
 solc_version = '0.8.29'
 evm_version = "cancun"
-optimizer_runs = 4000
+optimizer_runs = 3000
 auto_detect_remappings = false
 # Tron-only tests (run only under this profile, excluded from default).
 # test/tron/fork/* is a stub for live-RPC fork tests — not runnable until a
@@ -105,6 +105,7 @@ arbitrum = "${ARBITRUM_RPC_URL}"
 base = "${BASE_RPC_URL}"
 bsc = "${BSC_RPC_URL}"
 celo = "${CELO_RPC_URL}"
+citrea = "${CITREA_RPC_URL}"
 ethereum = "${ETHEREUM_RPC_URL}"
 fraxtal = "${FRAXTAL_RPC_URL}"
 ink = "${INK_RPC_URL}"
