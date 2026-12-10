@@ -47,6 +47,10 @@ library Constants {
     /// @dev The minimum length of an encoding that contains 2 or more pools
     uint256 internal constant MULTIPLE_V3_POOLS_MIN_LENGTH = V3_POP_OFFSET + NEXT_V3_POOL_OFFSET;
 
+    /// @dev Algebra Integral default pools use a token-pair salt and a dynamic fee.
+    /// This path key is outside the UniV3 fee and Slipstream tick-spacing ranges.
+    uint24 internal constant ALGEBRA_POOL = 0x200000;
+
     /// @dev The bitmask for CL factory 2 in poolParam (bit 20)
     uint24 internal constant CL_FACTORY_2_FLAG = 0x100000;
 
