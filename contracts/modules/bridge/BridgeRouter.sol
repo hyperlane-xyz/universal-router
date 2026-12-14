@@ -20,6 +20,7 @@ abstract contract BridgeRouter is Permit2Payments {
     error InvalidTokenAddress();
     error InvalidRecipient();
     error InvalidTargetRouter();
+    error UnexpectedBridgeAmount();
     error InvalidBridgeType(uint8 bridgeType);
     error TokenFeeExceedsMax(uint256 tokenFee, uint256 maxTokenFee);
 
@@ -37,6 +38,7 @@ abstract contract BridgeRouter is Permit2Payments {
     /// @param domain The destination domain
     /// @param payer The address to pay for the transfer
     /// @param targetRouter The destination collateral router for cross-collateral transfers
+    /// @param expectedBridgeAmount Optional exact source principal after fees for an equal-decimal CCR path.
     function bridgeToken(
         uint8 bridgeType,
         address sender,
@@ -48,10 +50,14 @@ abstract contract BridgeRouter is Permit2Payments {
         uint256 maxTokenFee,
         uint32 domain,
         address payer,
-        bytes32 targetRouter
+        bytes32 targetRouter,
+        uint256 expectedBridgeAmount
     ) internal {
         if (recipient == bytes32(0)) revert InvalidRecipient();
-        if (bridgeType != BridgeTypes.HYP_CROSS_COLLATERAL && targetRouter != bytes32(0)) revert InvalidTargetRouter();
+        if (bridgeType != BridgeTypes.HYP_CROSS_COLLATERAL && (targetRouter != bytes32(0) || expectedBridgeAmount != 0))
+        {
+            revert InvalidTargetRouter();
+        }
 
         if (bridgeType == BridgeTypes.HYP_XERC20) {
             prepareTokensForBridge({_token: token, _bridge: bridge, _payer: payer, _amount: amount});
@@ -67,7 +73,12 @@ abstract contract BridgeRouter is Permit2Payments {
             prepareTokensForBridge({_token: token, _bridge: bridge, _payer: payer, _amount: amount});
 
             executeXVELOBridge({
-                bridge: bridge, sender: sender, recipient: recipient, amount: amount, msgFee: msgFee, domain: domain
+                bridge: bridge,
+                sender: sender,
+                recipient: recipient,
+                amount: amount,
+                msgFee: msgFee,
+                domain: domain
             });
             ERC20(token).safeApprove({to: bridge, amount: 0});
         } else if (bridgeType == BridgeTypes.HYP_ERC20_COLLATERAL) {
@@ -89,6 +100,7 @@ abstract contract BridgeRouter is Permit2Payments {
             if (token == Constants.ETH) revert InvalidTokenAddress();
 
             uint256 bridgeAmount = quoteExactInputBridgeAmount(bridge, token, recipient, amount, domain, targetRouter);
+            if (expectedBridgeAmount != 0 && bridgeAmount != expectedBridgeAmount) revert UnexpectedBridgeAmount();
             uint256 tokenFee = amount - bridgeAmount;
             if (tokenFee > maxTokenFee) revert TokenFeeExceedsMax(tokenFee, maxTokenFee);
 

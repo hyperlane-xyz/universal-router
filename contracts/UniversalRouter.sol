@@ -27,6 +27,7 @@ contract UniversalRouter is IUniversalRouter, Dispatcher {
                 params.veloCLFactory3,
                 params.veloCLInitCodeHash3
             ))
+        Dispatcher(params.aggregatorPolicy)
         V4SwapRouter(params.v4PoolManager)
         PaymentsImmutables(PaymentsParameters(params.permit2, params.weth9))
     {}

@@ -52,7 +52,7 @@ abstract contract DeployUniversalRouter is Script, Constants {
 
     bool public isTest = false;
     string public outputFilename = '';
-    bytes11 public routerEntropy = UNIVERSAL_ROUTER_ENTROPY_V8;
+    bytes11 public routerEntropy = UNIVERSAL_ROUTER_ENTROPY_AGGREGATOR_SPIKE;
 
     // set values for params and unsupported
     function setUp() public virtual;
@@ -72,6 +72,7 @@ abstract contract DeployUniversalRouter is Script, Constants {
         }
 
         routerParams = RouterDeployParameters({
+            aggregatorPolicy: address(0),
             permit2: permit2,
             weth9: mapUnsupported(params.weth9),
             v2Factory: mapUnsupported(params.v2Factory),

@@ -124,6 +124,7 @@ async function main() {
   const unsupported = await deploy('UnsupportedProtocol', wallet, 'UnsupportedProtocol');
 
   const routerParams = {
+    aggregatorPolicy: '0x0000000000000000000000000000000000000000',
     permit2: permit2.address,
     weth9: STATIC_PARAMS.weth9,
     v2Factory: unsupported.address,

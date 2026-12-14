@@ -21,11 +21,13 @@ import {Payments} from '../modules/Payments.sol';
 import {BridgeRouter} from '../modules/bridge/BridgeRouter.sol';
 import {Commands} from '../libraries/Commands.sol';
 import {Constants} from '../libraries/Constants.sol';
+import {AggregatorSwap} from '../aggregators/AggregatorSwap.sol';
 import {Lock} from './Lock.sol';
 
 /// @title Decodes and Executes Commands
 /// @notice Called by the UniversalRouter contract to efficiently decode and execute a singular command
-abstract contract Dispatcher is Payments, V2SwapRouter, V3SwapRouter, V4SwapRouter, BridgeRouter, Lock {
+abstract contract Dispatcher is Payments, V2SwapRouter, V3SwapRouter, V4SwapRouter, BridgeRouter, Lock, AggregatorSwap {
+    constructor(address policy) AggregatorSwap(policy) {}
     using BytesLib for bytes;
     using CalldataDecoder for bytes;
 
@@ -330,6 +332,9 @@ abstract contract Dispatcher is Payments, V2SwapRouter, V3SwapRouter, V4SwapRout
                     }
                     (success, output) =
                         address(poolManager).call(abi.encodeCall(IPoolManager.initialize, (poolKey, sqrtPriceX96)));
+                } else if (command == Commands.AGGREGATOR_SWAP_EXACT_IN) {
+                    if (msg.value != 0 || uint8(commandType) != command) revert InvalidCommandType(command);
+                    swapOrRefund(msgSender(), inputs);
                 } else if (command == Commands.BRIDGE_TOKEN) {
                     // The nine standard ABI words end with bool payerIsUser. The optional tenth word is
                     // bytes32 targetRouter. HYP_CROSS_COLLATERAL requires it to be present and nonzero.
@@ -352,6 +357,14 @@ abstract contract Dispatcher is Payments, V2SwapRouter, V3SwapRouter, V4SwapRout
                         msgFee := calldataload(add(inputs.offset, 0xA0))
                         maxTokenFee := calldataload(add(inputs.offset, 0xC0))
                         domain := calldataload(add(inputs.offset, 0xE0))
+                    }
+                    uint256 expectedBridgeAmount;
+                    if (inputs.length > 0x140) {
+                        if (inputs.length != 0x160) revert InvalidTargetRouter();
+                        assembly {
+                            expectedBridgeAmount := calldataload(add(inputs.offset, 0x140))
+                        }
+                        if (expectedBridgeAmount == 0) revert UnexpectedBridgeAmount();
                     }
                     if (inputs.length >= 0x140) {
                         assembly {
@@ -384,7 +397,9 @@ abstract contract Dispatcher is Payments, V2SwapRouter, V3SwapRouter, V4SwapRout
                         maxTokenFee: maxTokenFee,
                         domain: domain,
                         payer: payer,
-                        targetRouter: targetRouter
+                        targetRouter: targetRouter,
+                        // Optional eleventh word binds the exact CCR principal for signed destination swaps.
+                        expectedBridgeAmount: expectedBridgeAmount
                     });
                     emit UniversalRouterBridge({
                         sender: msgSender(), recipient: recipient, token: token, amount: amount, domain: domain
