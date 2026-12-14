@@ -30,6 +30,7 @@ contract TronUsdtSafeTransferTest is Test {
 
     function setUp() public {
         RouterDeployParameters memory params = RouterDeployParameters({
+            aggregatorPolicy: address(0),
             permit2: address(0),
             weth9: address(0),
             v2Factory: address(0),

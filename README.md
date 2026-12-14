@@ -1,5 +1,7 @@
 # Universal Router
 
+**Review branch.** See the [HyperSwap destination command](AGGREGATOR_SPIKE.md) for ABI changes, build settings, assumptions and tests. This branch is unaudited.
+
 The Uniswap Universal Router was adapted to work with the Velodrome ecosystem. This router allows a single swap to be routed through both Velodrome Finance pools and Uniswap pools.
 
 To see the commit of the smart contracts that was used in the latest deployment, see branch `deployed-commit`. To see the addresses of this latest deployment on each network, see folder `deploy-addresses`.
@@ -84,7 +86,21 @@ Each command is a `bytes1` containing the following 8 bits:
    ├──────┼───────────────────────────────┤
    │ 0x0d │  PERMIT2_TRANSFER_FROM_BATCH  │
    ├──────┼───────────────────────────────┤
-   │ 0x0e-│  -------                      │
+   │ 0x0e │  BALANCE_CHECK_ERC20          │
+   ├──────┼───────────────────────────────┤
+   │ 0x0f │  -------                      │
+   ├──────┼───────────────────────────────┤
+   │ 0x10 │  V4_SWAP                      │
+   ├──────┼───────────────────────────────┤
+   │ 0x11 │  V4_INITIALIZE_POOL           │
+   ├──────┼───────────────────────────────┤
+   │ 0x12 │  BRIDGE_TOKEN                 │
+   ├──────┼───────────────────────────────┤
+   │ 0x13 │  EXECUTE_CROSS_CHAIN          │
+   ├──────┼───────────────────────────────┤
+   │ 0x14 │  AGGREGATOR_SWAP_EXACT_IN     │
+   ├──────┼───────────────────────────────┤
+   │ 0x15-│  -------                      │
    │ 0x20 │                               │
    ├──────┼───────────────────────────────┤
    │ 0x21 │  EXECUTE_SUB_PLAN             │

@@ -114,6 +114,7 @@ contract DeployTron is DeployUniversalRouter {
         vm.startBroadcast(deployer);
 
         routerParams = RouterDeployParameters({
+            aggregatorPolicy: address(0),
             permit2: permit2,
             weth9: mapUnsupported(params.weth9),
             v2Factory: mapUnsupported(params.v2Factory),

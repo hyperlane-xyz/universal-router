@@ -20,4 +20,6 @@ struct RouterDeployParameters {
     bytes32 veloCLInitCodeHash2;
     address veloCLFactory3;
     bytes32 veloCLInitCodeHash3;
+    // Zero disables atomic ERC-20 settlement on this deployment.
+    address aggregatorPolicy;
 }

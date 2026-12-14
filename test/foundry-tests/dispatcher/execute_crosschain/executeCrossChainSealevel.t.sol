@@ -73,6 +73,7 @@ contract ExecuteCrossChainSealevelTest is Test {
         // available in a non-fork local environment. All DEX factory addresses are unused by
         // BRIDGE_TOKEN + EXECUTE_CROSS_CHAIN, so address(0) is safe.
         RouterDeployParameters memory routerParams = RouterDeployParameters({
+            aggregatorPolicy: address(0),
             permit2: address(1), // not called (payerIsUser=false → no Permit2 path)
             weth9: address(0),
             v2Factory: address(0),

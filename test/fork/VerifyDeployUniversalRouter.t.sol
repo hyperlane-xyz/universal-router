@@ -92,6 +92,7 @@ abstract contract VerifyDeployUniversalRouterForkTest is DeployUniversalRouter, 
 
     function test_verifyBytecode_UniversalRouter() public {
         routerParams = RouterDeployParameters({
+            aggregatorPolicy: address(0),
             permit2: permit2,
             weth9: mapUnsupported(params.weth9),
             v2Factory: mapUnsupported(params.v2Factory),

@@ -29,6 +29,7 @@ export async function deployRouter(
     throw new Error('Either v4PoolManager must be set or owner must be provided')
   }
   const routerParameters = {
+    aggregatorPolicy: ethers.constants.AddressZero,
     permit2: PERMIT2_ADDRESS,
     weth9: mockReentrantWETH ?? '0x4200000000000000000000000000000000000006',
     v2Factory: V2_FACTORY_MAINNET,

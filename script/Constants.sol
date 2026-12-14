@@ -22,6 +22,8 @@ abstract contract Constants {
     // 0xff version byte keeps test deployments out of the production sequence
     bytes11 public constant UNIVERSAL_ROUTER_ENTROPY_TEST_V1 = 0x00ff000000000000000060;
 
+    bytes11 public constant UNIVERSAL_ROUTER_ENTROPY_AGGREGATOR_SPIKE = 0x00ff000000000000000061;
+
     bytes11 public constant PERMIT2_ENTROPY = 0x0000000000000000000069;
     bytes11 public constant UNSUPPORTED_PROTOCOL_ENTROPY = 0x0000000000000000000070;
 }

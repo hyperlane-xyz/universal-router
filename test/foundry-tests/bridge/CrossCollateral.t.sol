@@ -88,6 +88,26 @@ contract CrossCollateralTest is Test, ICrossCollateralFee {
         assertEq(collateral.allowance(address(router), address(source)), 0);
     }
 
+    function test_exactCredit() public {
+        executeBridge(BridgeTypes.HYP_CROSS_COLLATERAL, address(collateral), 100, abi.encode(target, uint256(1000)));
+        destinationMailbox.processNextInboundMessage();
+        assertEq(payoutToken.balanceOf(address(this)), 1000);
+    }
+
+    function test_badCreditWordReverts() public {
+        vm.expectRevert(BridgeRouter.UnexpectedBridgeAmount.selector);
+        executeBridge(BridgeTypes.HYP_CROSS_COLLATERAL, address(collateral), 100, abi.encode(target, uint256(0)));
+        vm.expectRevert(BridgeRouter.InvalidTargetRouter.selector);
+        executeBridge(BridgeTypes.HYP_CROSS_COLLATERAL, address(collateral), 100, abi.encodePacked(target, uint8(1)));
+    }
+
+    function test_changedCreditEitherDirectionReverts() public {
+        vm.expectRevert(BridgeRouter.UnexpectedBridgeAmount.selector);
+        executeBridge(BridgeTypes.HYP_CROSS_COLLATERAL, address(collateral), 100, abi.encode(target, uint256(999)));
+        vm.expectRevert(BridgeRouter.UnexpectedBridgeAmount.selector);
+        executeBridge(BridgeTypes.HYP_CROSS_COLLATERAL, address(collateral), 100, abi.encode(target, uint256(1001)));
+    }
+
     function test_standardCollateralUsesDefaultRouterWithNineWords() public {
         source.enrollRemoteRouter(DESTINATION, TypeCasts.addressToBytes32(address(target)));
         executeBridge(BridgeTypes.HYP_ERC20_COLLATERAL, address(collateral), 100, '');
